@@ -38,6 +38,7 @@ export async function createBundle(options: CliOptions): Promise<BundleResult> {
   }
 
   if (options.force) {
+    assertSafeForceOutput(repoRoot, outputDir);
     await rm(outputDir, { recursive: true, force: true });
   } else if (await pathExists(outputDir)) {
     throw new ReviewBundleError("Output directory already exists. Use --force to replace it: " + outputDir);
@@ -61,6 +62,15 @@ export async function createBundle(options: CliOptions): Promise<BundleResult> {
     warnings: redactions.filter((finding) => finding.severity === "warn"),
     manifest
   };
+}
+
+function assertSafeForceOutput(repoRoot: string, outputDir: string): void {
+  const relative = path.relative(repoRoot, outputDir);
+  const root = path.parse(outputDir).root;
+  const isWithinRepository = !path.isAbsolute(relative) && relative !== ".." && !relative.startsWith(".." + path.sep);
+  if (outputDir === root || outputDir === repoRoot) {
+    throw new ReviewBundleError("Refusing --force for filesystem roots or the repository directory: " + outputDir);
+  }
 }
 
 async function pathExists(filePath: string): Promise<boolean> {
