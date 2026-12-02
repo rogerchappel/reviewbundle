@@ -58,6 +58,18 @@ jobs:
             exit 1
           fi
 
+      - name: Preflight repository validation script
+        run: |
+          set -euo pipefail
+          if [[ ! -f scripts/validate.sh ]]; then
+            echo "Required validation script is missing: scripts/validate.sh" >&2
+            exit 1
+          fi
+          if [[ ! -x scripts/validate.sh ]]; then
+            echo "Required validation script is not executable: scripts/validate.sh" >&2
+            exit 1
+          fi
+
       - name: Install dependencies
         run: npm ci
 
